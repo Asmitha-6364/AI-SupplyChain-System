@@ -1,58 +1,158 @@
 import streamlit as st
 import pandas as pd
 import joblib
+import matplotlib.pyplot as plt
 
-from src.recommendation import (
+from pathlib import Path
+from streamlit_option_menu import option_menu
+
+from backend.recommendation import (
     recommend_shipping,
     risk_level
 )
 
+
+st.set_page_config(
+    page_title="AI Supply Chain Risk Prediction",
+    page_icon="🚚",
+    layout="wide",
+    initial_sidebar_state="expanded"
+)
+
+
+def local_css(file):
+
+    with open(file) as f:
+
+        st.markdown(
+            f"<style>{f.read()}</style>",
+            unsafe_allow_html=True
+        )
+
+local_css("assets/style.css")
+
+
+BASE_DIR = Path(__file__).resolve().parent
+
+DATA_PATH = BASE_DIR / "data" / "DataCoSupplyChainDataset.csv"
+
+MODEL_PATH = BASE_DIR / "models" / "delay_model.pkl"
+
+FEATURE_PATH = BASE_DIR / "feature_importance.csv"
+
+
 df = pd.read_csv(
-    "data/DataCoSupplyChainDataset.csv",
+    DATA_PATH,
     encoding="latin1"
 )
 
 delay_model = joblib.load(
-    "models/delay_model.pkl"
+    MODEL_PATH
 )
 
-st.set_page_config(
-    page_title="Supply Chain Risk Prediction",
-    layout="wide"
-)
-st.sidebar.title("Project Information")
-
-st.sidebar.write("""
-AI-Powered Supply Chain Risk Prediction System
-
-Built using:
-- CatBoost
-- Streamlit
-- Pandas
-- SHAP
-""")
-
-st.title(
-    "🚚 AI Supply Chain Risk Prediction System"
-)
-st.info("""
-Model: CatBoost Classifier
-
-Dataset: DataCo Supply Chain Dataset
-
-Performance:
-• ROC-AUC: 0.74
-• Records: 180K+
-• Objective: Predict Late Delivery Risk
-""")
-
-st.write(
-    "Predict late delivery risk and get shipping recommendations."
+importance_df = pd.read_csv(
+    FEATURE_PATH
 )
 
-col1, col2 = st.columns(2)
+top10 = importance_df.head(10)
 
-with col1:
+
+with st.sidebar:
+
+    st.title("🚚 Supply Chain AI")
+
+    selected = option_menu(
+
+        menu_title="Navigation",
+
+        options=[
+            "Prediction",
+            "Analytics",
+            "About"
+        ],
+
+        icons=[
+            "cpu",
+            "bar-chart",
+            "info-circle"
+        ],
+
+        default_index=0
+
+    )
+
+    st.markdown("---")
+
+    st.write("### Model Information")
+
+    st.write("**Algorithm:** CatBoost")
+
+    st.write("**Dataset:** DataCo Supply Chain")
+
+    st.write("**Task:** Late Delivery Prediction")
+
+
+st.markdown(
+"""
+<div style='
+background:linear-gradient(90deg,#2563eb,#1d4ed8);
+padding:25px;
+border-radius:15px;
+text-align:center;
+color:white;
+'>
+
+<h1>🚚 AI Supply Chain Risk Prediction System</h1>
+
+<h4>
+Predict Late Deliveries using Machine Learning
+</h4>
+
+</div>
+""",
+unsafe_allow_html=True
+)
+
+st.write("")
+
+c1,c2,c3,c4 = st.columns(4)
+
+with c1:
+
+    st.metric(
+        "🤖 Model",
+        "CatBoost"
+    )
+
+with c2:
+
+    st.metric(
+        "📈 ROC-AUC",
+        "0.74"
+    )
+
+with c3:
+
+    st.metric(
+        "📦 Dataset",
+        f"{len(df):,}"
+    )
+
+with c4:
+
+    st.metric(
+        "🧠 Features",
+        "11"
+    )
+
+st.markdown("---")
+
+
+st.header("📦 Shipment Information")
+
+left,right = st.columns(2)
+
+with left:
 
     shipping_mode = st.selectbox(
         "Shipping Mode",
@@ -74,47 +174,53 @@ with col1:
         sorted(df["Customer Segment"].unique())
     )
 
-with col2:
+    quantity = st.number_input(
+        "Order Quantity",
+        min_value=1,
+        value=1
+    )
+
+with right:
 
     region = st.selectbox(
         "Order Region",
         sorted(df["Order Region"].unique())
     )
 
-    quantity = st.number_input(
-        "Order Quantity",
-        min_value=1
-    )
-
     price = st.number_input(
         "Product Price",
-        min_value=0.0
+        min_value=0.0,
+        value=100.0
     )
 
     sales = st.number_input(
         "Sales Per Customer",
-        min_value=0.0
+        min_value=0.0,
+        value=120.0
     )
 
     scheduled_days = st.number_input(
         "Scheduled Shipping Days",
-        min_value=1
+        min_value=1,
+        value=4
     )
 
-if st.button(
+predict = st.button(
     "🚀 Predict Delivery Risk",
     use_container_width=True
-):
+)
+
+
+if predict:
 
     order_value = quantity * price
 
     price_per_item = sales / (quantity + 1)
 
-    high_value_order = (
-        1 if order_value > 500 else 0
-    )
+    high_value_order = 1 if order_value > 500 else 0
 
     sample = pd.DataFrame({
+
         "Shipping Mode":[shipping_mode],
         "Market":[market],
         "Customer Segment":[segment],
@@ -126,104 +232,265 @@ if st.button(
         "Price_Per_Item":[price_per_item],
         "High_Value_Order":[high_value_order],
         "Days for shipment (scheduled)":[scheduled_days]
+
     })
 
-    delay_prob = delay_model.predict_proba(
-        sample
-    )[0][1]
 
-    delay_prob = float(delay_prob)
-
-    st.progress(delay_prob)
-
-    risk = risk_level(
-        delay_prob
+    delay_prob = float(
+        delay_model.predict_proba(sample)[0][1]
     )
 
-    recommendation = recommend_shipping(
-        delay_prob
-    )
+    risk = risk_level(delay_prob)
 
-    col1, col2 = st.columns(2)
+    recommendation = recommend_shipping(delay_prob)
 
-with col1:
-    st.metric(
-        "Late Delivery Probability",
-        f"{delay_prob:.2%}"
-    )
 
-with col2:
-    st.metric(
-        "Recommended Shipping",
-        recommendation
-    )
+    st.markdown("---")
 
-    if risk == "HIGH":
-       st.error(
-        f"Risk Level: {risk}"
-    )
+    st.header("📊 Prediction Results")
 
-    elif risk == "MEDIUM":
-       st.warning(
-        f"Risk Level: {risk}"
-    )
+    left, right = st.columns([2,3])
 
-    else:
-      st.success(
-        f"Risk Level: {risk}"
-    )
 
-    st.success(
-        f"Recommended Shipping Mode: {recommendation}"
-    )
+    with left:
 
-importance_df = pd.read_csv(
-    "feature_importance.csv"
-)
+        st.metric(
+            "Late Delivery Probability",
+            f"{delay_prob:.2%}"
+        )
 
-st.subheader(
-    "Top Risk Factors"
-)
-st.subheader("Business Insights")
+        st.progress(delay_prob)
 
-st.write("""
-Shipping Mode is the strongest factor affecting delivery risk,
-followed by Customer Segment and Order Region.
+        st.write("")
+
+        if risk == "HIGH":
+
+            st.error(
+                "🔴 HIGH RISK"
+            )
+
+        elif risk == "MEDIUM":
+
+            st.warning(
+                "🟡 MEDIUM RISK"
+            )
+
+        else:
+
+            st.success(
+                "🟢 LOW RISK"
+            )
+
+    with right:
+
+        st.success(f"""
+
+### 🚚 Recommended Shipping Mode
+
+**{recommendation}**
+
+The recommendation is generated by the trained
+CatBoost model based on the estimated probability
+of delivery delay.
+
 """)
 
-import matplotlib.pyplot as plt
+    st.write("")
 
-top10 = importance_df.head(10)
+    st.subheader("Prediction Summary")
 
-fig, ax = plt.subplots(
-    figsize=(10,5)
-)
+    c1,c2,c3 = st.columns(3)
 
-ax.barh(
-    top10["Feature"],
-    top10["Importance"]
-)
+    with c1:
 
-ax.invert_yaxis()
+        st.metric(
+            "Risk Level",
+            risk
+        )
 
-st.pyplot(fig)
+    with c2:
+
+        st.metric(
+            "Recommended Mode",
+            recommendation
+        )
+
+    with c3:
+
+        st.metric(
+            "Confidence",
+            f"{delay_prob*100:.1f}%"
+        )
+
+
+    st.markdown("---")
+
+    st.subheader("Current Order")
+
+    order_df = pd.DataFrame({
+
+        "Shipping Mode":[shipping_mode],
+        "Market":[market],
+        "Customer Segment":[segment],
+        "Order Region":[region],
+        "Quantity":[quantity],
+        "Price":[price],
+        "Sales":[sales],
+        "Scheduled Days":[scheduled_days],
+        "Order Value":[order_value]
+
+    })
+
+    st.dataframe(
+        order_df,
+        use_container_width=True
+    )
+
 
 st.markdown("---")
 
-st.subheader(
-    "Project Overview"
+st.header("📈 Analytics Dashboard")
+
+left, right = st.columns([3,2])
+
+
+with left:
+
+    st.subheader("Top Features Influencing Delivery Risk")
+
+    fig, ax = plt.subplots(figsize=(10,5))
+
+    ax.barh(
+        top10["Feature"],
+        top10["Importance"],
+        color="#2563eb"
+    )
+
+    ax.invert_yaxis()
+
+    ax.set_xlabel("Importance Score")
+
+    ax.set_ylabel("")
+
+    ax.grid(
+        axis="x",
+        linestyle="--",
+        alpha=0.4
+    )
+
+    st.pyplot(fig)
+
+with right:
+
+    st.subheader("Business Insights")
+
+    st.success("""
+### 🚚 Shipping Mode
+
+Shipping mode has the highest influence
+on delivery delay prediction.
+""")
+
+    st.info("""
+### 👥 Customer Segment
+
+Different customer groups exhibit
+different delivery behaviors.
+""")
+
+    st.warning("""
+### 🌍 Order Region
+
+Certain regions have consistently
+higher delivery risks.
+""")
+
+    st.success("""
+### 📅 Scheduled Days
+
+Longer scheduled delivery durations
+are associated with higher risk.
+""")    
+    
+st.markdown("---")
+
+st.header("📊 Business Impact")
+
+c1,c2,c3 = st.columns(3)
+
+with c1:
+
+    st.info("""
+
+### 📦 Reduce Delivery Delays
+
+Predict risky shipments before dispatch
+and take preventive actions.
+
+""")
+
+with c2:
+
+    st.success("""
+
+### 🚚 Logistics Optimization
+
+Recommend better shipping modes
+to improve delivery performance.
+
+""")
+
+with c3:
+
+    st.warning("""
+
+### 😊 Customer Satisfaction
+
+Reduce late deliveries and improve
+overall customer experience.
+
+""")
+
+st.markdown("---")
+
+st.header("📋 Dataset Summary")
+
+c1,c2,c3,c4 = st.columns(4)
+
+with c1:
+
+    st.metric(
+        "Orders",
+        f"{len(df):,}"
+    )
+
+with c2:
+
+    st.metric(
+        "Markets",
+        df["Market"].nunique()
+    )
+
+with c3:
+
+    st.metric(
+        "Regions",
+        df["Order Region"].nunique()
+    )
+
+with c4:
+
+    st.metric(
+        "Shipping Modes",
+        df["Shipping Mode"].nunique()
+    )        
+
+st.markdown("---")
+
+st.header("📑 Feature Importance")
+
+st.dataframe(
+    importance_df,
+    use_container_width=True
 )
 
-st.write("""
-This system predicts late delivery risk using
-supply chain and order information.
-
-The model was trained on the DataCo Supply Chain Dataset
-using CatBoost and business-oriented feature engineering.
-
-Key Features:
-• Late delivery prediction
-• Shipping recommendation engine
-• Explainable AI insights
-• Interactive dashboard
-""")
