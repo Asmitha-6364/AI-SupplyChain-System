@@ -1,14 +1,22 @@
+import os
 import pandas as pd
+import json
 
 df = pd.read_csv(
     "data/DataCoSupplyChainDataset.csv",
     encoding="latin1"
 )
 
+
 importance = pd.read_csv(
-    "feature_importance.csv"
+    os.path.join(
+        "models",
+        "feature_importance.csv"
+    )
 )
 
+with open("models/model_metrics.json", "r") as f:
+    metrics = json.load(f)
 
 def analytics_data():
 
@@ -18,7 +26,10 @@ def analytics_data():
         .reset_index()
     )
 
-    shipping.columns = ["name", "value"]
+    shipping.columns = [
+        "name",
+        "value"
+    ]
 
     market = (
         df["Market"]
@@ -26,7 +37,10 @@ def analytics_data():
         .reset_index()
     )
 
-    market.columns = ["name", "value"]
+    market.columns = [
+        "name",
+        "value"
+    ]
 
     segment = (
         df["Customer Segment"]
@@ -34,7 +48,10 @@ def analytics_data():
         .reset_index()
     )
 
-    segment.columns = ["name", "value"]
+    segment.columns = [
+        "name",
+        "value"
+    ]
 
     feature = importance.rename(
         columns={
@@ -42,28 +59,32 @@ def analytics_data():
             "Importance": "value"
         }
     )
-     
-    regions = sorted(
-        df["Order Region"]
-        .dropna()
-        .unique()
-        .tolist()
-    ) 
+
+    total_orders = len(df)
+
+    total_markets = df["Market"].nunique()
+
+    total_regions = df["Order Region"].nunique()
+
+    total_features = len(feature)
 
     return {
 
-        "shipping":
-        shipping.to_dict("records"),
+        "total_orders": total_orders,
 
-        "market":
-        market.to_dict("records"),
+        "markets": total_markets,
 
-        "segment":
-        segment.to_dict("records"),
+        "regions": total_regions,
 
-        "feature":
-        feature.to_dict("records"),
+        "features": total_features,
 
-        "regions": regions
+        "shipping": shipping.to_dict("records"),
 
+        "market": market.to_dict("records"),
+
+        "segment": segment.to_dict("records"),
+
+        "feature": feature.to_dict("records"),
+
+        "metrics": metrics
     }

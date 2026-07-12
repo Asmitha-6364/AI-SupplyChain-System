@@ -11,6 +11,7 @@ from backend.history import (
     get_history,
     clear_history
 )
+from backend.recommendation import recommend_best_shipping
 
 
 try:
@@ -230,3 +231,12 @@ def delete_history():
         "message": "Prediction history cleared successfully."
 
     }
+
+@app.post("/recommend")
+def recommend(request: PredictionRequest):
+
+    return recommend_best_shipping(
+
+        request.dict()
+
+    )

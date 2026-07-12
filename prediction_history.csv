@@ -1,2 +1,8 @@
 Date,Shipping Mode,Market,Region,Order Quantity,Product Price,Sales Per Customer,Scheduled Days,Probability,Risk,Recommendation
 11-07-2026 18:38:09,First Class,Europe,Northern Europe,6,8.0,4.0,2,99.48,HIGH,Same Day
+12-07-2026 10:08:20,First Class,Europe,Northern Europe,1,6.0,9.0,2,99.57,HIGH,Same Day
+12-07-2026 10:26:35,First Class,LATAM,Central America,3,60.0,6.0,2,99.34,HIGH,Same Day
+12-07-2026 16:17:05,Same Day,Pacific Asia,Eastern Asia,2,6.0,4.0,2,21.97,LOW,Standard Class
+12-07-2026 16:17:35,Standard Class,Pacific Asia,Eastern Asia,2,6.0,4.0,2,8.58,LOW,Standard Class
+12-07-2026 16:21:29,First Class,Pacific Asia,Eastern Asia,2,5.0,3.0,2,99.56,HIGH,Same Day
+12-07-2026 16:21:59,Standard Class,Pacific Asia,Eastern Asia,2,5.0,3.0,2,20.68,LOW,Standard Class
