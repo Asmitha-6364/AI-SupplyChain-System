@@ -554,3 +554,95 @@ margin-bottom:20px;
 background:#b91c1c;
 
 }
+
+.recommendation-container{
+
+margin-top:40px;
+
+}
+
+.recommendation-card{
+
+background:white;
+
+padding:25px;
+
+border-radius:12px;
+
+box-shadow:0 4px 15px rgba(0,0,0,.08);
+
+margin-bottom:35px;
+
+}
+
+.recommendation-card h3{
+
+color:#2563eb;
+
+font-size:28px;
+
+margin:10px 0;
+
+}
+
+.comparison{
+
+margin-top:30px;
+
+}
+
+.comparison table{
+
+width:100%;
+
+border-collapse:collapse;
+
+background:white;
+
+box-shadow:0 4px 15px rgba(0,0,0,.08);
+
+}
+
+.comparison th{
+
+background:#2563eb;
+
+color:white;
+
+padding:15px;
+
+}
+
+.comparison td{
+
+padding:14px;
+
+text-align:center;
+
+border-bottom:1px solid #eee;
+
+}
+
+.comparison tr:hover{
+
+background:#f4f7ff;
+
+}
+
+.gauge-container{
+
+margin-top:40px;
+
+text-align:center;
+
+}
+
+.gauge{
+
+width:220px;
+
+height:220px;
+
+margin:auto;
+
+}

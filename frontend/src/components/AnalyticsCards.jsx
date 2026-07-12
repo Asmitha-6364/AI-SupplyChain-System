@@ -34,7 +34,7 @@ function AnalyticsCards({ analytics }) {
 
             title: "Regions",
 
-           value: analytics.regions ? analytics.regions.length : 0,
+           value: analytics.regions,
 
             color: "#f59e0b"
 

@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import HomeStats from "../components/HomeStats";
 
 function Home(){
 
@@ -32,6 +33,52 @@ function Home(){
                 Start Prediction
 
             </Link>
+            <HomeStats />
+            <section className="features">
+
+<h2>Why Choose This System?</h2>
+
+<div className="feature-grid">
+
+<div> AI Powered Prediction</div>
+
+<div> Smart Shipping Recommendation</div>
+
+<div>Interactive Analytics Dashboard</div>
+
+<div> FastAPI REST Backend</div>
+
+</div>
+
+</section>
+
+<section className="workflow">
+
+<h2>How It Works</h2>
+
+<div className="flow">
+
+<div>User Input</div>
+
+<span>↓</span>
+
+<div>Feature Engineering</div>
+
+<span>↓</span>
+
+<div>CatBoost Model</div>
+
+<span>↓</span>
+
+<div>Risk Prediction</div>
+
+<span>↓</span>
+
+<div>Recommendation</div>
+
+</div>
+
+</section>
 
         </div>
 

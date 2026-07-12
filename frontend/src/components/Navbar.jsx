@@ -8,7 +8,7 @@ function Navbar() {
 
         <nav className="navbar">
 
-            <h2>🚚 SupplyChain AI</h2>
+            <h2> SupplyChain AI</h2>
 
             <div>
 

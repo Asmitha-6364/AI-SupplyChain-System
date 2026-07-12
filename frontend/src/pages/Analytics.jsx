@@ -77,7 +77,7 @@ function Analytics() {
 
             <AnalyticsCards analytics={analytics} />
 
-            <MetricsCards />
+            <MetricsCards model_metrics={analytics.metrics} />
 
             <FeatureChart
 
