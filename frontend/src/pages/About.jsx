@@ -297,7 +297,7 @@ function About() {
 
                 <p>
 
-                    <strong>Muddada Rochi Sri</strong>
+                    <strong>Gaddam Asmitha</strong>
 
                 </p>
 
