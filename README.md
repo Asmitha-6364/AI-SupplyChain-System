@@ -252,11 +252,7 @@ This system can assist logistics teams by:
 
 ## Author
 
-**Muddada Rochi Sri**
+**Gaddam Asmitha**
 
 B.Tech Information Technology  
 Indian Institute of Information Technology, Allahabad
-
-GitHub: https://github.com/Rochi-2986
-
-LinkedIn: https://www.linkedin.com/in/muddada-rochi-sri-b8237431b/
